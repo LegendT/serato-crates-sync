@@ -25,8 +25,8 @@ now writes the repairs to `root.sqlite`. Used the same day on one library for
   each crate membership of the broken entry to the kept copy, in the
   same place in the crate. What it writes was checked on a database
   with the real schema of Serato 5.0. On Serato 5.0.0 an entry it
-  deletes is gone from Serato's list after one launch (measured with two
-  merges). How Serato takes a changed path, and a membership moved into
+  deletes is gone from Serato's list after one launch (measured with 223
+  merges in three runs). How Serato takes a changed path, and a membership moved into
   a crate the user made, is not yet measured: read the caution in
   docs/usage.md.
 - `fix-paths` finds an entry by its path, in either Unicode form and

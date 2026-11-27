@@ -344,7 +344,8 @@ at the top of [`fix-paths`](#fix-paths) first.
 >   over. Measured on Serato 5.0.0 on 27 November 2026: after two merges
 >   and one Serato launch, both deleted entries were gone from
 >   `master.sqlite`, and both kept copies were still in their crates, not
->   missing. The same day 206 more merges gave the same result.
+>   missing. The same day 206 more merges, then 15 more, gave the same
+>   result: 223 in all.
 > - A changed path: not measured.
 >
 > So where a run moves crate memberships or changes a path, make it a
@@ -492,7 +493,7 @@ After running `sync --apply`, verify in Serato DJ Pro:
 
 For `fix-paths --apply` (read the caution at the top of [`fix-paths`](#fix-paths) first), the equivalent checks are:
 
-1. Open Serato and look at the entries the run changed. Check whether the warning triangles are gone for them, and whether each crate holds the kept copy where the broken entry was. Neither is measured yet.
+1. Open Serato and look at the entries the run changed. Check whether the warning triangles are gone for them, and whether each crate holds the kept copy where the broken entry was. For merges both were measured on Serato 5.0.0 (223 merges, 27 November 2026); for a changed path neither is.
 2. Quit Serato, then re-run `serato-crates diagnose` and `verify-paths`. They read `master.sqlite`, which `fix-paths` does not write: it changes only when Serato has taken the repairs up, so the counts cannot fall before Serato has been started once. Whether they fall then is the measurement this tool does not have yet.
 
 ## Paths with spaces

@@ -81,7 +81,9 @@ MEASURED_SCHEMA_VERSIONS = frozenset({202, 203})
 # listed and never removed.
 BACKUP_NAME = re.compile(r"^(root\.sqlite|master\.sqlite|manifest\.json)\.BACKUP\.(\d{8}_\d{6})$")
 
-# How many runs' backups to keep, the new one included.
+# How many runs' backups to keep, the new one included. The owner approved "keep the
+# last few" on 27 November 2026; 3 is the number picked for that, and --keep-backups N
+# (or all) changes it for a run.
 KEEP_BACKUPS = 3
 
 
