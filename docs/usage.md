@@ -9,6 +9,7 @@ crate format) see [internals.md](internals.md).
 - [`verify-paths`](#verify-paths) — locate broken asset paths
 - [`fix-paths`](#fix-paths) — apply repairs to `root.sqlite`
 - [`guide`](#guide) — print manual crate-creation instructions
+- [`maintain.sh`](#maintainsh) — repair, then sync, for one folder
 - [Verification checklist after `sync --apply`](#verification-checklist)
 - [Paths with spaces](#paths-with-spaces)
 
@@ -330,37 +331,36 @@ at the top of [`fix-paths`](#fix-paths) first.
 
 ## `fix-paths`
 
-> **Caution: only partly measured in Serato.** `fix-paths --apply` writes
+> **Caution: measured on one library only.** `fix-paths --apply` writes
 > the repairs to `root.sqlite`, the store Serato 4.x and later read
 > changes from. What it writes was checked on a database with the real
-> schema of Serato 5.0. How Serato takes each kind of change up when it
-> starts:
+> schema of Serato 5.0. How Serato 5.0.0 took each kind of change up when
+> it started, on one library on 27 November 2026:
 >
-> - A crate membership added to `root.sqlite` is copied into
->   `master.sqlite`. Measured through `sync`, on Serato 4.x and 5.0.0,
->   for crates that `sync` made. A merge adds memberships the same way,
->   often to a crate you made: that case is not measured.
-> - A deleted entry (the broken half of a merge, and an orphan): carried
->   over. Measured on Serato 5.0.0 on 27 November 2026: after two merges
->   and one Serato launch, both deleted entries were gone from
->   `master.sqlite`, and both kept copies were still in their crates, not
->   missing. The same day 206 more merges, then 15 more, gave the same
->   result: 223 in all.
-> - A changed path: not measured.
+> - A deleted entry (the broken half of a merge): gone from
+>   `master.sqlite`, and the kept copy still in its crates, not missing.
+>   223 merges in three runs, then 43,750 in one. An orphan delete is the
+>   same delete.
+> - A crate membership a merge moves: copied into `master.sqlite`, in the
+>   spare's place. Measured for crates `sync` made, and in a test for a
+>   crate the DJ made.
+> - A changed path: taken up on the same entry, which keeps its id and its
+>   crates. Two in a test, then 5,965 in one run.
 >
-> So where a run moves crate memberships or changes a path, make it a
-> small one first. Cut `path-fixes.csv` down to two or three such rows,
-> apply, start Serato and look at those entries. To
+> After the largest run, the library's entries in `master.sqlite` had
+> the same paths as in `root.sqlite`. No other library has been measured.
+> On yours, make the first run a small one: cut `path-fixes.csv` down to
+> two or three rows, apply, start Serato and look at those entries. To
 > undo a run, restore its three backups: see
 > [troubleshooting.md](troubleshooting.md#how-to-roll-back).
 >
 > Until 27 November 2026 `fix-paths` wrote `master.sqlite`. That writer
 > is gone. Two measured faults ended it: a merge there lost the crate
 > memberships it was meant to move, and on Serato 5.0 the file cannot be
-> checked or changed without Serato's own collation. A third reason is
-> inferred, not measured: Serato copies changes from `root.sqlite` into
-> `master.sqlite` when it starts, so a repair made to `master.sqlite`
-> alone may not hold.
+> checked or changed without Serato's own collation. A third: Serato
+> copies changes from `root.sqlite` into `master.sqlite` when it starts
+> (measured since), so a repair made to `master.sqlite` alone may not
+> hold (inferred).
 
 Applies the repairs from a `path-fixes.csv` produced by `verify-paths`.
 
@@ -473,6 +473,80 @@ Flags:
 
 - `--max-depth N` — folder depth to display (default 2)
 - `--extensions` — same as `sync`
+
+## `maintain.sh`
+
+A wrapper in the project folder that runs the routine for one music folder,
+in this order:
+
+1. Stops at once if the `serato-crates` command is not installed in the
+   project's `.venv`, or if Serato is running.
+2. `verify-paths --music-root <folder>`: checks every entry in the library,
+   not only the folder's, and looks for the moved files under the folder, by
+   file name.
+3. `fix-paths` without `--apply`: shows the counts of each kind of repair.
+   Each repair, row by row, is in `fix-paths-dry-run.csv`, and the script
+   names that file. If the repair would be refused, it stops here.
+4. `sync` without `--apply`, its output not shown: if the sync would be
+   refused (a folder on another drive, a library version not checked), it
+   stops here, so that no repair is written for a sync that cannot follow.
+5. Warns if any row is ambiguous (see below), then asks once: apply the
+   repairs, then sync? Anything but `y` or `yes` stops here, with nothing
+   written. With no terminal to answer from, it stops with exit code 1.
+6. `fix-paths --apply`: writes the repairs to `root.sqlite`.
+7. `sync --apply` on the same folder. A large sync asks its own question.
+   If you answer no there, the repairs stay written and the script still
+   ends with "Finished".
+
+```bash
+./maintain.sh                                     # ~/Music/_DJ MUSIC
+./maintain.sh "$HOME/Music/DJ"                    # another folder
+./maintain.sh "$HOME/Music/DJ" --delete-orphans   # also delete entries whose file is gone
+./maintain.sh "$HOME/Music/DJ" --exclude _Superseded   # find no moved file in folders of that name
+./maintain.sh "$HOME/Music/DJ" --library-dir "$HOME/serato-library-copy"   # on a copy
+```
+
+The order matters. A sync before the repair would import each moved file
+as a new, blank entry; the repair would then move the old entry's crate
+memberships to it and delete the old entry, and its play count and the rest
+of its history with it.
+
+- **Orphans** (entries whose file is gone) are kept unless you pass
+  `--delete-orphans`. A search by file name calls an entry an orphan
+  whenever it finds no file of that name under the folder, and it checks
+  the whole library: with a small folder, nearly every entry outside it
+  that has lost its file is an orphan, and `--delete-orphans` deletes them
+  all. Read the dry run first.
+- **`--exclude FOLDER`** (repeatable) is passed to `verify-paths`, so no
+  entry is repointed at a file in a folder of that name, such as copies set
+  aside to be deleted. The sync has no such option and still adds that
+  folder's files.
+- **Ambiguous rows** (more than one file could be the moved one) are not
+  repaired, and the sync would then import those files again as new
+  entries. The script warns before its question. To avoid the second
+  entries, answer no, check those rows in `path-fixes.csv`, run
+  `fix-paths --ambiguous-too` on it, then run the script again.
+- **It asks itself, not through `fix-paths`.** A "no" at `fix-paths`'s
+  own question exits as a success, and the sync would then run over
+  entries that were never repaired.
+- **Each step that fails or is refused stops the run**, and the script
+  says which step it was. Nothing after it runs. If the sync fails after
+  the repairs were written, it says so and points to the backups.
+- **It applies every repair in one go.** On a library it has not run on
+  before, make a small run by hand first (see the caution under
+  [`fix-paths`](#fix-paths)).
+- **Reports** go to `~/serato-maintenance/<date and time>/`:
+  `path-fixes.csv`, `repair-preview.txt`, `sync-check.txt`,
+  `fix-paths-dry-run.csv` and, after a run that wrote,
+  `fix-paths-applied.csv`.
+- **Backups:** the repair and the sync each make their three backups, as
+  they do when run alone, so a run that does both makes two sets. The
+  default `--keep-backups 3` then keeps the backups of only about the last
+  run and a half of this script. To keep more, run the steps by hand with
+  `--keep-backups`.
+- **Moves made by a tool with a record of them** (`--from-moves`) are not
+  covered: run `verify-paths --from-moves` and `fix-paths` by hand for
+  those, before the script.
 
 ## Verification checklist
 

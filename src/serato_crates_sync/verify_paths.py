@@ -14,8 +14,8 @@ follow a rename, and can pick the wrong one of several same-named copies;
 the job's own record has neither fault.
 
 ``fix-paths`` applies the rows to ``root.sqlite``. How Serato takes them
-up is only partly measured: see the caution at the top of ``fix-paths``
-in docs/usage.md.
+up was measured on one library only: see the caution at the top of
+``fix-paths`` in docs/usage.md.
 """
 
 import csv
@@ -47,7 +47,8 @@ __all__ = [
 
 # Printed under every repair file, whichever mode wrote it.
 CAUTION_4X = ("fix-paths --apply writes these repairs to root.sqlite. How Serato takes them up "
-              "is only partly measured: read the caution at the top of fix-paths in docs/usage.md first.")
+              "was measured on one library only: read the caution at the top of fix-paths in "
+              "docs/usage.md first.")
 
 # The columns fix-paths reads. One list for both writers, so they cannot drift apart.
 FIX_COLUMNS = [

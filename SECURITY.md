@@ -87,10 +87,9 @@ Each rule has a test in `tests/test_fix_paths.py` or
 the database-lock half of rule 1, and rule 4, which needs an SQLite
 built without foreign keys.
 
-Known limit. How Serato takes a changed path, and a membership moved
-into a crate the user made, up from `root.sqlite` is not measured. A
-deleted entry is: see the caution at the top of `fix-paths` in
-docs/usage.md.
+Known limit. How Serato takes these repairs up from `root.sqlite` was
+measured on one library, on Serato 5.0.0, and on no other: see the
+caution at the top of `fix-paths` in docs/usage.md.
 
 ### `sync --apply`, `--prune` and `--clean` on Serato 4.x and later
 

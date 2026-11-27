@@ -6,7 +6,7 @@ CLI tools for the library of Serato DJ Pro 4.x and 5.0:
 - **`diagnose`** — read-only health snapshot of `master.sqlite`.
 - **`verify-paths`** — list the entries whose file has moved, and where each file is now.
 - **`fix-paths`** — write those repairs to `root.sqlite`. How Serato takes them up
-  is only partly measured: see the table below.
+  was measured on one library only: see the table below.
 - **`guide`** — print your folder tree as step-by-step instructions for making the
   crates by hand in Serato. It writes nothing.
 
@@ -25,7 +25,7 @@ serato-crates diagnose                                 # 3. see the state of the
 | `sync --apply` | writes `.crate` files | writes `root.sqlite` | writes `root.sqlite` |
 | `sync --prune --apply`, `sync --clean --apply` | `--clean` only | yes | refused |
 | `diagnose`, `verify-paths`, `fix-paths` without `--apply` | nothing to read | yes | yes |
-| `fix-paths --apply` | nothing to write | refused: not checked on this schema | writes `root.sqlite`; partly measured in Serato |
+| `fix-paths --apply` | nothing to write | refused: not checked on this schema | writes `root.sqlite`; measured on one library |
 
 On any other Serato version, `sync` gives a dry run and refuses `--apply`
 until that version has been checked.
@@ -44,13 +44,14 @@ What the table rests on:
   `verify-paths` and `fix-paths` have no `master.sqlite` to work on.
 - **`fix-paths --apply`** writes `root.sqlite`, under the same rules as `sync`, and
   asks first. What it writes was checked on a database with the real schema of
-  Serato 5.0, and on no other, so a Serato 4.x library is refused. On Serato 5.0.0
-  it made 223 merges on one library on 27 November 2026, in three runs, each
-  followed by a Serato launch: every entry it deleted was gone from Serato's list,
-  and every kept copy stayed in its crates. A changed path and a membership moved
-  into a crate you made are not measured, so make the first run of those a small
-  one. See the caution at the top of
-  [`fix-paths` in docs/usage.md](docs/usage.md#fix-paths).
+  Serato 5.0, and on no other, so a Serato 4.x library is refused. On Serato 5.0.0,
+  on one library on 27 November 2026, it made 223 merges in three runs, then a
+  test of two changed paths and a membership moved into a crate the DJ made, then
+  5,965 changed paths and 43,750 merges in one run. A Serato launch followed each
+  run. Every entry it deleted was gone from Serato's list, every changed path was
+  taken up on the same entry, and every kept copy stayed in its crates. No other
+  library has been measured, so make your first run a small one. See the caution
+  at the top of [`fix-paths` in docs/usage.md](docs/usage.md#fix-paths).
 
 [docs/internals.md](docs/internals.md#what-the-statements-about-serato-rest-on)
 says, for each statement about Serato in these documents, whether it was measured
@@ -139,7 +140,27 @@ The record format is in [`verify-paths` in docs/usage.md](docs/usage.md#from-a-r
 `fix-paths --apply` writes the repairs to `root.sqlite`. Read the
 caution at the top of
 [`fix-paths` in docs/usage.md](docs/usage.md#fix-paths) first: how Serato
-takes the repairs up is only partly measured.
+takes the repairs up was measured on one library only.
+
+### Repair, then sync, in one go
+
+`maintain.sh` runs the whole routine for one folder: it finds the broken
+entries, shows the repairs, asks, applies them, then syncs the folder.
+
+```bash
+./maintain.sh "$HOME/Music/DJ"      # with no folder it uses ~/Music/_DJ MUSIC
+```
+
+Quit Serato first. It repairs before it syncs, on purpose. A sync first
+would import each moved file as a new, blank entry; the repair would then
+move the old entry's crate memberships to it and delete the old entry, with
+its history. It checks every entry in your library, not only that folder's,
+and looks for the moved files in that folder. Entries whose file it cannot
+find are kept unless you add `--delete-orphans`, which deletes them wherever
+they are. It applies every repair in one go, so on a library it has not run
+on before, make a small run by hand first, as the caution under
+[`fix-paths` in docs/usage.md](docs/usage.md#fix-paths) says. See
+[`maintain.sh` in docs/usage.md](docs/usage.md#maintainsh).
 
 ## Why folder-based crates?
 

@@ -81,7 +81,7 @@ Examples:
   # Apply the repairs to root.sqlite (Serato DJ Pro must be quit first):
   serato-crates fix-paths --from-csv ~/serato-diag/path-fixes.csv             # dry-run
   serato-crates fix-paths --from-csv ~/serato-diag/path-fixes.csv --apply
-  (how Serato takes the repairs up is only partly measured: see the caution in docs/usage.md)
+  (how Serato takes the repairs up was measured on one library only: see the caution in docs/usage.md)
 
 Safety:
   - sync       : default is DRY RUN. Serato 4.x and later: backs up root.sqlite,

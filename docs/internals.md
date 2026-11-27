@@ -189,7 +189,7 @@ measured on a second library.
 | Serato analyses tracks that `sync` imports | Measured on 4.x (two files, 31 May 2026). On 5.0.0: 1,613 of the 1,615 tracks added to the library on 31 October 2026 had been analysed. |
 | Serato needs the raised revision numbers to read the change | Every measured run raised them. No run was made without, so this is not measured. |
 | A repair written to `master.sqlite` alone is lost when Serato starts | Not measured for a repair. Inferred from the two-database design. One related observation, on 4.x in May 2026 (the project's memory, the Lexicon clean-up): crates deleted from `master.sqlite` alone stayed deleted across a relaunch. Whether those crates were also in `root.sqlite` is not recorded, so it settles nothing either way. |
-| Serato takes up a path changed in `root.sqlite` | Not measured. `fix-paths` stamps the row with the new revision and advances the revision numbers as for a new track, which Serato does take up. |
+| Serato takes up a path changed in `root.sqlite` | Measured on Serato 5.0.0 on 27 November 2026. First a test of two path changes and one merge, then one Serato launch: each changed entry kept its id in `master.sqlite`, with its new path and its crates at the same positions, and the merge's crate membership moved into a crate the user made, at the spare's position. Then `maintain.sh` on the whole music folder, then one launch: 5,965 path changes and 43,750 merges (29,364 memberships moved), and `sync` added 2,116 tracks and 955 crates. After the launch the laptop entries of `master.sqlite` were the same 412,080 paths as `root.sqlite`, with no old path left and no new path missing. Measured on that one library only. |
 | Serato takes up an entry deleted from `root.sqlite` | Measured on Serato 5.0.0 on 27 November 2026: two merges written to `root.sqlite`, then one Serato launch. Both deleted entries were gone from `master.sqlite`, and both kept copies were still in their crates, not missing. Then 206 more merges and one more launch, and then 15 more and one more launch, the same day: every entry deleted was gone, every kept copy present and not missing, every crate that held a spare still holding its kept copy, and no other change to the Serato Library's tracks. 223 merges in all. Measured on that one library only. |
 | What `fix-paths` writes is valid in `root.sqlite` | Measured on 27 November 2026 on an empty database built from the real 5.0 schema, with invented rows: a merge, a path change and an orphan delete, then `foreign_key_check` and `quick_check`, both clean. `tests/test_real_schema.py` runs it again when it is pointed at a `root.sqlite`. Not checked on the 4.x schema (202), so `fix-paths --apply` is refused there. |
 | A crate removed from `root.sqlite` alone stays in `master.sqlite` | Measured on 4.x, as the plan records (the clean-up of the proofs of concept). Not measured on 5.0. |
@@ -230,8 +230,8 @@ checked schema versions, which holds 203 only.
   kept copy, a new `container_asset` row is inserted for the kept copy,
   with the old row's `list_order`, so that it keeps its place. `sync`
   adds memberships with the same insert, and Serato has been seen to
-  copy those into `master.sqlite` for crates `sync` made; for a crate
-  you made it is not measured. The broken `asset` row is then deleted;
+  copy those into `master.sqlite`, for crates `sync` made and, in a test
+  on 27 November 2026, for a crate the DJ made. The broken `asset` row is then deleted;
   `space_asset`, its `container_asset` rows, `dj_asset_metadata` and
   `asset_auxiliary` go with it by `ON DELETE CASCADE`.
 - **An orphan** is that delete alone.
