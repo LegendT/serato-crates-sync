@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `maintain.sh FOLDER`: finds the broken entries of the library, looks
+  for the moved files in a music folder, shows the repairs, asks once,
+  applies them, then syncs the folder. It repairs first, so a moved file
+  is not imported as a second entry. It stops before its question if the
+  repair or the sync would be refused, and warns about ambiguous rows.
+  Orphans are kept unless `--delete-orphans`; `--exclude FOLDER` keeps
+  the repairs out of a folder such as `_Superseded`; `--library-dir` runs
+  it on a copy.
+
+### Changed
+
+- The docs and the commands' own text no longer call a changed path, or a
+  membership moved into a crate the DJ made, unmeasured. On Serato 5.0.0,
+  on one library on 27 November 2026, a test of three repairs and then a
+  run of 5,965 changed paths and 43,750 merges were all taken up by
+  Serato. Still measured on that one library only.
+
 ## [0.5.0] — 2026-11-27
 
 `fix-paths --apply` can repair a Serato 5.0.0 library for the first time: it
@@ -25,8 +44,8 @@ now writes the repairs to `root.sqlite`. Used the same day on one library for
   each crate membership of the broken entry to the kept copy, in the
   same place in the crate. What it writes was checked on a database
   with the real schema of Serato 5.0. On Serato 5.0.0 an entry it
-  deletes is gone from Serato's list after one launch (measured with two
-  merges). How Serato takes a changed path, and a membership moved into
+  deletes is gone from Serato's list after one launch (measured with 223
+  merges in three runs). How Serato takes a changed path, and a membership moved into
   a crate the user made, is not yet measured: read the caution in
   docs/usage.md.
 - `fix-paths` finds an entry by its path, in either Unicode form and

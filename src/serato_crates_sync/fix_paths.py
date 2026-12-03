@@ -14,17 +14,17 @@ Until 27 November 2026 it wrote ``master.sqlite``. Two measured faults
 ended that: crate membership there also runs through ``space_asset``, so
 a merge lost the memberships it was meant to move, and on Serato 5.0 a
 connection without Serato's own collation cannot check or change the
-file. A third reason is inferred, not measured: Serato copies changes
-from ``root.sqlite`` into ``master.sqlite`` when it starts, so a repair
-made to ``master.sqlite`` alone may not hold. That writer is gone.
+file. A third: Serato copies changes from ``root.sqlite`` into
+``master.sqlite`` when it starts (measured since), so a repair made to
+``master.sqlite`` alone may not hold (inferred). That writer is gone.
 
-How Serato takes these changes up when it starts. Measured: an entry
-deleted here is gone from ``master.sqlite`` after one launch (Serato
-5.0.0, 27 November 2026, two merges). ``sync`` adds crate memberships to
-``root.sqlite`` in crates it made, and Serato copies those into
-``master.sqlite`` (Serato 4.x and 5.0.0). Not measured: a membership
-added to a crate the DJ made, and a changed path. See the caution at the
-top of ``fix-paths`` in docs/usage.md.
+How Serato takes these changes up when it starts, measured on one
+library on Serato 5.0.0 on 27 November 2026: a deleted entry is gone
+from ``master.sqlite`` after one launch; a changed path is taken up on
+the same entry, which keeps its id and its crates; a membership a merge
+moves is copied, in crates ``sync`` made and in a crate the DJ made. No
+other library has been measured. See the caution at the top of
+``fix-paths`` in docs/usage.md.
 """
 
 import csv

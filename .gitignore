@@ -44,6 +44,8 @@ htmlcov/
 Thumbs.db
 
 # Project specific
+# The prompt /handoff-check writes for the next context: it holds local paths, so it stays local.
+NEXT-SESSION.md
 *.crate
 *.sqlite
 *.sqlite-shm

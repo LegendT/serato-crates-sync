@@ -44,6 +44,11 @@ Tests live in `tests/` and follow the per-feature split of the source:
 - `test_real_schema.py` — the same repairs on an empty database built
   from the schema of a real `root.sqlite`. Skipped unless you point it
   at one (see below).
+- `test_maintain.py` — `maintain.sh`, run with `/bin/bash` (bash 3.2 on
+  macOS) against a library in `tmp_path`. Three safeguards keep it off the
+  real library: `HOME` inside `tmp_path`, `--library-dir`, and a stand-in
+  `pgrep` on `PATH`. A subprocess cannot be monkeypatched, so any new test
+  there needs all three.
 - `test_library.py` — the shared helpers: the read-only open, the
   Serato-running check.
 - `test_cli_smoke.py` — end-to-end `main()` invocations per subcommand.
@@ -95,6 +100,8 @@ send an `--apply` to the real one.
   Check it: take the rule out, run the test, put the rule back.
 - Any new path-classification heuristic in `verify-paths` → unit test
   in `test_verify_paths.py`.
+- Any change to `maintain.sh` → test in `test_maintain.py`, run with
+  `/bin/bash`.
 - Any change to what is written to `root.sqlite` or `master.sqlite` →
   at minimum a unit test asserting no dangling rows remain after the
   operation; ideally also a run against an empty database built from a
@@ -109,6 +116,10 @@ send an `--apply` to the real one.
   imperative mood.
 - Keep error handling at boundaries (user input, external APIs); trust
   framework guarantees and internal invariants.
+- Keep `maintain.sh` working in bash 3.2, the macOS default: no
+  `${var,,}`, no `mapfile`, no associative arrays, and expand an array
+  that may be empty as `${a[@]+"${a[@]}"}` (a bare `"${a[@]}"` fails
+  under `set -u` there).
 
 ## Safety expectations for the commands that write
 
